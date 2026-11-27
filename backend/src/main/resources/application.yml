@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: reservahub-api
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/reservahub?useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USER:reservahub}
+    password: ${DB_PASSWORD:reservahub}
+  jpa:
+    # Flyway es el dueño del esquema; Hibernate no lo toca.
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+  flyway:
+    enabled: true
+
+server:
+  port: 8080
+  error:
+    include-message: always
+
+app:
+  jwt:
+    # En producción SIEMPRE se inyecta por variable de entorno. Debe ser Base64 de >= 32 bytes.
+    secret: ${JWT_SECRET:ZGV2LXNlY3JldC1jYW1iaWFtZS1lbi1wcm9kdWNjaW9uLTEyMzQ1Njc4OTA=}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:120}
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+  seed:
+    enabled: ${SEED_DATA:true}
+  # Las horas de reserva son horas locales del negocio (LocalDateTime, sin zona).
+  timezone: ${APP_TIMEZONE:America/Costa_Rica}
+  booking:
+    max-hours: 8
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

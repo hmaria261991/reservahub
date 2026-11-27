@@ -1,0 +1,48 @@
+# Levanta todo con:  docker compose up --build
+# App:      http://localhost:3000
+# Swagger:  http://localhost:8080/swagger-ui.html
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: reservahub
+      MYSQL_USER: reservahub
+      MYSQL_PASSWORD: ${DB_PASSWORD:-reservahub}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpass}
+    ports:
+      - "3306:3306"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-rootpass}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:mysql://db:3306/reservahub?useSSL=false&allowPublicKeyRetrieval=true
+      DB_USER: reservahub
+      DB_PASSWORD: ${DB_PASSWORD:-reservahub}
+      JWT_SECRET: ${JWT_SECRET:-ZGV2LXNlY3JldC1jYW1iaWFtZS1lbi1wcm9kdWNjaW9uLTEyMzQ1Njc4OTA=}
+      APP_TIMEZONE: America/Costa_Rica
+      TZ: America/Costa_Rica
+      SEED_DATA: "true"
+      CORS_ORIGINS: http://localhost:3000,http://localhost:5173
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy   # no arranca hasta que MySQL acepte conexiones
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  db-data:
