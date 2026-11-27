@@ -165,11 +165,3 @@ Cada punto está pensado para practicar algo que suelen preguntar en entrevistas
 - [ ] **Frontend:** React Query para la caché de datos y tests con Vitest + Testing Library.
 
 ---
-
-## Cómo lo presentaría en una entrevista (2 minutos)
-
-1. **Problema:** “Reservas de espacios donde la regla más importante es que nunca haya dos reservas solapadas.”
-2. **Demo:** reservar desde la web, intentar la misma franja con otra cuenta → 409 y la franja se marca ocupada.
-3. **Código:** abrir `BookingService.create()` y explicar el bloqueo + `READ_COMMITTED`.
-4. **Prueba:** enseñar `BookingConcurrencyTest` en verde en GitHub Actions.
-5. **Siguiente paso:** qué cambiaría para escalar (ver roadmap).
