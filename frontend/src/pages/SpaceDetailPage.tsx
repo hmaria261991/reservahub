@@ -37,11 +37,14 @@ export default function SpaceDetailPage() {
   const loadAvailability = () => api.availability(id, date).then(b => setBusy(toRanges(b, date)))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadAvailability() }, [id, date])
+    // Si la persona cambia la selección, el mensaje anterior ya no aplica
+  useEffect(() => { setMessage(null) }, [date, start, duration])
 
   const end = start + duration
   const now = new Date()
   const inPast = date === todayIso() && start <= now.getHours() * 60 + now.getMinutes()
   const conflict = useMemo(() => busy.some(b => start < b.end && b.start < end), [busy, start, end])
+  const justBooked = message?.kind === 'ok'
   const startOptions = useMemo(() => {
     const opts: number[] = []
     for (let m = OPEN; m < CLOSE; m += 30) opts.push(m)
@@ -104,7 +107,7 @@ export default function SpaceDetailPage() {
             </label>
           </div>
 
-          <DayTimeline busy={busy} selection={{ start, end }} conflict={conflict} />
+          <DayTimeline busy={busy} selection={{ start, end }} conflict={conflict && !justBooked} />
 
           <label>Nota (opcional)<input value={notes} maxLength={255} onChange={e => setNotes(e.target.value)} placeholder="Ej.: reunión con cliente" /></label>
 
@@ -118,7 +121,7 @@ export default function SpaceDetailPage() {
             </button>
           </div>
           {inPast && <p className="alert warn">Esa hora ya pasó. Elige una hora posterior.</p>}
-          {conflict && <p className="alert warn">Esa franja se cruza con una reserva existente.</p>}
+          {conflict && !justBooked && <p className="alert warn">Esa franja se cruza con una reserva existente.</p>}
           {end > CLOSE && <p className="alert warn">La reserva termina después del cierre ({toHHMM(CLOSE)}).</p>}
           {message && <p className={`alert ${message.kind === 'ok' ? 'success' : 'error'}`}>{message.text}</p>}
         </section>
